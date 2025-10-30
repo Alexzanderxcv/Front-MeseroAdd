@@ -2,7 +2,20 @@ import { apiFetch } from "./apiService";
 
 // 🟢 GET: obtener todos los pedidos
 export const getPedidos = async () => {
-  return await apiFetch("/pedidos");
+  const response = await apiFetch("/pedidos");
+
+  // El backend ahora devuelve { success, message, data: [...] }
+  if (response && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  // Si por alguna razón ya es un array directo, lo devuelve igual
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  // Si algo sale mal, devolvemos un array vacío para evitar errores
+  return [];
 };
 
 // 🟢 GET: obtener pedido por ID

@@ -24,14 +24,25 @@ const LoginForm = () => {
 
     try {
       const data = await login({ username, password });
-      console.log("✅ Login exitoso:", data);
+console.log("✅ Login exitoso:", data);
 
-      const { token } = data;
-      setToken(token);
-      localStorage.setItem("token", token);
+const { token, role } = data; // 👈 Asegúrate de que el backend devuelva también el rol
+setToken(token);
+localStorage.setItem("token", token);
 
-      alert(`¡Bienvenido ${username}!`);
-      navigate("/dashboard"); // 🚀 Redirige al dashboard después del login
+alert(`¡Bienvenido ${username}!`);
+
+// 🚀 Redirigir según el rol
+// 🚀 Redirigir según el rol (acepta formato con prefijo ROLE_)
+if (role === "ADMIN" || role === "ROLE_ADMIN") {
+  navigate("/dashboard");
+} else if (role === "MESERO" || role === "ROLE_MESERO") {
+  navigate("/mesero/menu");
+} else {
+  alert(`Rol no reconocido (${role}). Consulta con el administrador.`);
+}
+
+
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);

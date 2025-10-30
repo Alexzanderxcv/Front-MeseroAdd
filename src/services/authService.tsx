@@ -1,58 +1,56 @@
 import enviroments from "../enviroments";
 
 export interface LoginResponse {
-    token: string;
-    username: string;
-    role: string;
+  token: string;
+  username: string;
+  role: string;
 }
 
 interface LoginCredentials {
-    username: string;
-    password: string;
+  username: string;
+  password: string;
 }
 
-// ✅ Guardar / obtener / limpiar token
 export const setToken = (token: string) => {
-    localStorage.setItem("token", token);
+  localStorage.setItem("token", token);
 };
 
 export const getToken = (): string | null => {
-    return localStorage.getItem("token");
+  return localStorage.getItem("token");
 };
 
 export const clearToken = () => {
-    localStorage.removeItem("token");
+  localStorage.removeItem("token");
 };
 
-// ✅ Método login con guardado automático
 export const login = async ({ username, password }: LoginCredentials): Promise<LoginResponse> => {
-    const { apiPathBase, apiUrl, apiAuth } = enviroments;
-    const API_URL = `${apiPathBase}${apiUrl}${apiAuth}/login`;
+  const { apiPathBase, apiUrl, apiAuth } = enviroments;
+  const API_URL = `${apiPathBase}${apiUrl}${apiAuth}/login`;
 
-    const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-    });
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
 
-    if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Credenciales incorrectas o error en el servidor');
-    }
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Credenciales incorrectas o error en el servidor");
+  }
 
-    const data = await response.json();
+  const result = await response.json();
+  console.log("🧩 Respuesta completa del backend:", result);
 
-    // ✅ Guardar el token en localStorage
-    setToken(data.accessToken);
+  // ⚠️ Aquí tomamos el "data" interno si existe
+  const data = result.data || result;
 
-    console.log("Login exitoso:", data);
+  // ✅ Guardamos el token si existe
+  if (data.token) setToken(data.token);
 
-    // Retornar con formato estandarizado
-    return {
-        token: data.accessToken,
-        username: data.username,
-        role: data.role,
-    };
+  // Retornamos datos estandarizados
+  return {
+    token: data.token || data.accessToken,
+    username: data.username,
+    role: data.role || data.rol,
+  };
 };
